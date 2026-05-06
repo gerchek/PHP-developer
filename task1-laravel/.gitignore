@@ -1,0 +1,25 @@
+# local env
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# logs / db
+*.log
+*.sqlite
+*.sqlite-journal
+
+# laravel artefacts (на случай, если кто-то наклонит репу и запустит composer вручную)
+/vendor/
+/node_modules/
+/storage/logs/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*

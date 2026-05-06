@@ -1,0 +1,33 @@
+services:
+  init:
+    build: .
+    container_name: task3-init
+    volumes:
+      - laravel-src:/app
+      - ./overlay:/overlay:ro
+    environment:
+      ADMIN_EMAIL:    "${ADMIN_EMAIL:-admin@example.com}"
+      ADMIN_NAME:     "${ADMIN_NAME:-Admin}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-admin123}"
+      GEO_API_URL:    "${GEO_API_URL:-http://ip-api.com/json/}"
+    command: ["true"]
+
+  app:
+    build: .
+    container_name: task3-app
+    ports:
+      - "8001:8000"
+    volumes:
+      - laravel-src:/app
+    environment:
+      ADMIN_EMAIL:    "${ADMIN_EMAIL:-admin@example.com}"
+      ADMIN_NAME:     "${ADMIN_NAME:-Admin}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-admin123}"
+      GEO_API_URL:    "${GEO_API_URL:-http://ip-api.com/json/}"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    entrypoint: ["sh", "-c", "cd /app && exec php artisan serve --host=0.0.0.0 --port=8000"]
+
+volumes:
+  laravel-src:

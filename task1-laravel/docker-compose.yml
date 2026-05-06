@@ -1,0 +1,37 @@
+services:
+  init:
+    build: .
+    container_name: task1-init
+    volumes:
+      - laravel-src:/app
+      - ./overlay:/overlay:ro
+    command: ["true"]
+
+  app:
+    build: .
+    container_name: task1-app
+    ports:
+      - "8000:8000"
+    volumes:
+      - laravel-src:/app
+    environment:
+      JOKES_API_URL: "${JOKES_API_URL:-https://official-joke-api.appspot.com/random_joke}"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    entrypoint: ["sh", "-c", "cd /app && exec php artisan serve --host=0.0.0.0 --port=8000"]
+
+  scheduler:
+    build: .
+    container_name: task1-scheduler
+    volumes:
+      - laravel-src:/app
+    environment:
+      JOKES_API_URL: "${JOKES_API_URL:-https://official-joke-api.appspot.com/random_joke}"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    entrypoint: ["sh", "-c", "cd /app && exec php artisan schedule:work --verbose"]
+
+volumes:
+  laravel-src:
